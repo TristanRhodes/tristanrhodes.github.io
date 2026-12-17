@@ -6,11 +6,11 @@ excerpt: How far can you push a local LLM?
 featured-image: /assets/local-tooling/featured-image.png
 ---
 
-Everyone is shooting for the moon with the frontier. But a trillion weight model with a million token context runs on a massive super computer that needs to connect directly to a power plant.
+Everyone is shooting for the moon with the frontier. But a trillion weight model with a million token context runs on a massive super computer that needs a mainline to the grid.
 
 And while that's a functional setup right now - 
 * _Critical Infrastructure_: Data centers, power grids and under-sea internet cables are strategic targets for any hostile actors.
-* _Power_: AI datacenters use vastly more power than normal ones - 45,000 watt super computers are standard. Gigawatts is the unit of the day.
+* _Power_: AI datacenters use vastly more power than normal ones - 45,000 watt server racks are standard. Gigawatts is the unit of the day.
 * _Data control_: Our data goes to third parties who might have data agreements now, but can also go bankrupt and sell their data as an asset - We're still waiting to see how [Character.ai](https://fortune.com/2026/11/30/character-ai-auction-chats-2-1-million-minors-42-attorneys-general/) pans out.
 * _Model Fidelity_: The model can be downgraded without our knowledge and the quality of answers can be silently degraded instead of rate limited.
 * _Model Drift_: Models can be re-weighted silently and have their behaviour subtly change over time as they are updated with the latest training data.
@@ -18,7 +18,7 @@ And while that's a functional setup right now -
 
 It feels risky to bake dependencies on these startup companies into the very fabric of our organizations. The technology carries poorly understood long term non-deterministic risk through data bloat and context rot, and providers carry a _lot_ of debt.
 
-So what setup would I need to get the main benefits of AI Tooling, while retaining sovereignty over my own stack? How far can I push it, and what does it look like?
+So what setup would I need to get the main benefits of AI Tooling, while retaining sovereignty over my own stack? What does it look like, and how far can I push it?
 
 ## Starting out
 
@@ -42,7 +42,7 @@ Local tooling has lots of benefits, for one I don't have to watch my token meter
 * Models don't change silently - There's no ranking/routing mechanism that could mean different models handle different phases of my conversation.
 * I don't have a token budget - it's time spent, so I have to think in terms of time budget and investment of my own attention.
 * I don't get rate limited or cut off, but I also can't churn out 800tok/s of output. So I need to think carefully about what I point the bot at, what I want to get out of it and how I frame the prompt.
-* My context is much more limited - it forces me to consider the kinds of questions I ask and break down concepts. 1 hard query at a high reasoning can burn through the whole context and fail.
+* My context is much more limited - it forces me to consider the kinds of questions I ask and break down concepts. 1 hard query at high reasoning can burn through the whole context and fail.
 * The limited context window means I have to be very terse with Agents.md and any Skills. 20-30 lines is the general target - I'm not interested in a 50k token one shot.
 * The hotspot hits 95 degrees - it's like having a hair dryer pointed at my feet. Great in winter! (Summer sucks)
 
@@ -52,9 +52,9 @@ A tidy repo, bare minimum agents.md with core constraints, 4-6 small skills cove
 
 ## Local Models
 
-The Frontier models are generally Mixture of Experts (MoE) models that only activate a portion of their weights, so while the ticket might say Fable/Astra are Trillion weight, we still only expect to see 80-100b active parameters.
+The frontier models are generally Mixture of Experts (MoE) models that only activate a portion of their weights, so while the ticket might say Fable/Astra are trillion weight, we still only expect to see 80-100b active parameters.
 
-If we're just doing the tasks from the MoE set, then a 27b dense model is only ~a third of the weights of the active frontier. That's actually not much of a gap if it handles 95% of use cases for agentic coding.
+If we're just doing the tasks from the active MoE set, then a 27b dense model is only ~a third of the weights of the active frontier. That's actually not much of a gap if it handles 95% of use cases for agentic coding.
 
 I've found the dense models (Qwen 3.6 and 3.8, 27b) to be incredibly powerful for day to day work. I've had no problem operating in a workspace with 3-4 modest repos doing cross repo work, it can even handle working in larger codebases with a bit more guidance and attention.
 
@@ -90,14 +90,14 @@ I baked both of them into my [agent container](https://github.com/pragmatic-syst
 
 ## Runtime
 
-[LM Studio](https://lmstudio.ai/) - The runtime I'm using to host/manage the models. I could run one from the CLI, but the UI is convenient and I like having the chats as a scratch pad so I don't end up having conversations with the session repo.
+[LM Studio](https://lmstudio.ai/) - The runtime I'm using to host/manage the models. I could run one from the CLI, but the UI is convenient and I like having the chats as a scratch pad so I don't end up having conversations with the working directory.
 
 Current model roster:
 [![Current model roster](/assets/local-tooling/local-model-roster.png)](/assets/local-tooling/local-model-roster.png)
 
 ## Takeaway
 
-Local is a tradeoff, and a scale. You can go from local, to hosted open weight, to full frontier. What makes sense for a company will be down to infra appetite & budget, but I see a hybrid setup with dedicated local models with frontier fallback becoming the norm.
+Local is a tradeoff. You can go from local, to hosted open weight, to full frontier. What makes sense for a company will be down to infra appetite & budget, but I see a hybrid setup with dedicated local models with frontier fallback becoming the norm.
 
 Simple tasks (Email, text, review, common dev tasks) will be handled by local/in-house/cheap-hosted models and the frontier will be the cavalry you call in to tackle the hard stuff. I recently chewed through $150 of tokens in a couple of hours just trying to produce a plan for auditing RBAC configurations, that's not a job for local.
 
