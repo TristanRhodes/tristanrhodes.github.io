@@ -94,12 +94,12 @@ LM Studio - The runtime I'm using to host/manage the models. I could run one fro
 
 ## Takeaway
 
-Local is a tradeoff. You can go from local, to hosted open weight, to full frontier. What makes sense for a company will be down to infra appetite & budget, but I see a hybrid setup with dedicated local models in future.
+Local is a tradeoff. You can go from local, to hosted open weight, to full frontier. What makes sense for a company will be down to infra appetite & budget, but I see a hybrid setup with dedicated local models with frontier fallback becoming the norm.
 
-Simple tasks (Email, text, review, common dev tasks) will be handled by local/in-house/cheap-hosted models and the frontier will be the cavalry you call in to tackle the hard stuff. I recently chewed through $150 of tokens in a couple of hours just trying to produce a plan for auditing user RBAC configurations.
+Simple tasks (Email, text, review, common dev tasks) will be handled by local/in-house/cheap-hosted models and the frontier will be the cavalry you call in to tackle the hard stuff. I recently chewed through $150 of tokens in a couple of hours just trying to produce a plan for auditing RBAC configurations.
 
-I like the pace of the local models - the bot output is less overwhelming. I work in terms of time budget, rather than token budget, and it's a conscious investment of attention. 
+I like the pace of the local models - the bot reasoning is easier to follow. I have to work in terms of time budget, rather than token budget, and it's a conscious investment of attention. 
 
-I do feel that coding was the padding between decisions, and one of the biggest side effects of generating code faster, is that the space between decisions gets shorter.
+The local setup works perfectly well as a developer tool chain, if a little slower and and requiring more thought, and the practices in running it scale easily to the heavier weight models.
 
-So on the surface, it might look like people are being overwhelmed by the volume of code - but I actually think the overwhelming part of the equation is decision fatigue related to the increase in pace, and not having the act of coding as the buffer between thinking about hard tradeoffs.
+I do feel that coding was the padding between decisions, and one of the biggest side effects of generating code faster is that the space between decisions gets shorter. Maybe the problem isn't so much the volume of code, but the decision fatigue associated with processing it.
