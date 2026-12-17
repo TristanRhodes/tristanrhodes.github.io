@@ -87,3 +87,6 @@ I do not believe we can ideate, create and sell unique products through a lens o
 So how _do_ we stop calling all our fish Barnaby? Stay creative folks - Brain first, bot second.
 
 Maybe use a pen.
+
+### Credits
+Header image - `AI Generated` ;)
