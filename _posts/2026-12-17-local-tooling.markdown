@@ -66,21 +66,21 @@ I've played with the local MoE `Qwen 3.6 35b-a3b`, but with only 3b active weigh
 ![Qwen Setup](/assets/local-tooling/qwen-setup.png)
 
 We add 120k context, and the whole 32gb of the GPU is full.
-<img src="/assets/local-tooling/memory-usage.png" alt="GPU - 31 GB of 32 GB in use" style="width: 460px;" />
+<img src="/assets/local-tooling/memory-usage.png" alt="GPU - 31 GB of 32 GB in use" style="width: 420px;" />
 
 Long sessions run at max capacity, and generate a _lot_ of heat.
-<img src="/assets/local-tooling/cooking.png" alt="GPU under full load - hotspot at 95 C" style="width: 460px;" />
+<img src="/assets/local-tooling/cooking.png" alt="GPU under full load - hotspot at 95 C" style="width: 420px;" />
 
 ## Harness
 
 Been using [Pi](https://pi.dev/) for local development work - this fully covers the agentic development cycle.
 
-![A Pi session against the local model](/assets/local-tooling/what-it-looks-like.png)
+[![A Pi session against the local model](/assets/local-tooling/what-it-looks-like.png)](/assets/local-tooling/what-it-looks-like.png)
 
 The Pi harness has a default 128k context window (which I can't fully utilise), and the harness comes with all the facilities for long horizon tasks via compact and resume.
-![Auto-compact](/assets/local-tooling/hitting-auto-compact.png)
+[![Auto-compact](/assets/local-tooling/hitting-auto-compact.png)](/assets/local-tooling/hitting-auto-compact.png)
 
-![Post compact](/assets/local-tooling/compacted.png)
+[![Post compact](/assets/local-tooling/compacted.png)](/assets/local-tooling/compacted.png)
 
 Just remember that any compacted session is degraded!
 
@@ -93,7 +93,7 @@ I baked both of them into my [agent container](https://github.com/pragmatic-syst
 [LM Studio](https://lmstudio.ai/) - The runtime I'm using to host/manage the models. I could run one from the CLI, but the UI is convenient and I like having the chats as a scratch pad so I don't end up having conversations with the session repo.
 
 Current model roster:
-<img src="/assets/local-tooling/local-model-roster.png" alt="Current model roster" style="width: 560px;" />
+[![Current model roster](/assets/local-tooling/local-model-roster.png)](/assets/local-tooling/local-model-roster.png)
 
 ## Takeaway
 
