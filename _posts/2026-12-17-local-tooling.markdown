@@ -18,7 +18,7 @@ And while that's a functional setup right now -
 
 It feels risky to bake dependencies on these startup companies into the very fabric of our organizations. The technology carries poorly understood long term non-deterministic risk through data bloat and context rot, and providers do not appear to be profitable.
 
-So what would I need to get something that gave me the main benefits of AI Tooling, while retaining sovreignty over my own stack?
+So what setup would I need to get the main benefits of AI Tooling, while retaining sovereignty over my own stack? And how far can I push it?
 
 ## Starting out
 
@@ -48,49 +48,51 @@ Local tooling has lots of benefits, for one I don't have to watch my token meter
 
 While these local constraints could seem restrictive, I actually find that operating under tighter resource limits leads me to a more efficient workflow and tooling setup. It's easier to scale this up, than scale a larger setup down.
 
-A tidy repo, bare minimum agents.md with core constraints, 4-6 small skills covering common operations and basic integration with a thin readonly MCP surface is a setup that works for local or frontier models. There's no down side to tight context with good hygiene.
+A tidy repo, bare minimum agents.md with core constraints, 4-6 small skills covering common operations and basic integration with a thin readonly MCP surface is a setup that works for local or frontier models. There's no downside to tight context with good hygiene.
 
 ## Local Models
 
 The Frontier models are generally Mixture of Expert (MoE) models that only activate a portion of their weights, so while the ticket might say Fable/Astra are Trillion weight, we still only expect to see 80-100b active parameters. 
 
-If we're just doing the tasks that the MoE set would load, then a 27b dense model is only ~1/3rd of the weights of the active frontier. That's actually not much of a gap if it handles 95% of use cases for agentic coding.
+If we're just doing the tasks that the MoE set would load, then a 27b dense model is only ~a third of the weights of the active frontier. That's actually not much of a gap if it handles 95% of use cases for agentic coding.
 
 I've found the dense models (Qwen 3.6 and 3.8, 27b) to be incredibly powerful for day to day work. I've had no problem operating in a workspace with 3-4 modest repos doing cross repo work, it can even handle working in larger codebases with a bit more guidance and attention.
 
-I've played with the local MoE `Qwen 35b-a3b`, but with only 4b active weights, it just doesn't produce the same output quality as the 27b dense.
+I've played with the local MoE `Qwen 35b-a3b`, but with only 3b active weights, it just doesn't produce the same output quality as the 27b dense.
 
 ### Loadout
 
-`Qwen 3.8 27b` is the staple - using the base `Q4_K_M.gguf` at ~18mb. 
-![Qwen B](/assets/local-tooling/qwen-setup-b.png)
+`Qwen 3.8 27b` is the staple - using the base `Q4_K_M.gguf` at ~18GB. 
+![Qwen Setup](/assets/local-tooling/qwen-setup.png)
 
 We add 120k context, and the whole 32gb of the GPU is full.
-![Model resident on the GPU - 31 GB of 32 GB in use](/assets/local-tooling/memory-usage.png)
+![GPU - 31 GB of 32 GB in use](/assets/local-tooling/memory-usage.png)
 
 Long sessions run at max capacity, and generate a _lot_ of heat.
 ![GPU under full load - hotspot at 94 C](/assets/local-tooling/cooking.png)
 
 ## Harness
 
-Been using Pi for local development work - this fully covers the agentic development cycle.
+Been using [Pi](https://pi.dev/) for local development work - this fully covers the agentic development cycle.
 
 ![A Pi session against the local model](/assets/local-tooling/what-it-looks-like.png)
 
-The Pi harness has a default 128k context window (which I can't fully utilising), and the harness comes with all the facilities for long horizon tasks via compact and resume.
+The Pi harness has a default 128k context window (which I can't fully utilise), and the harness comes with all the facilities for long horizon tasks via compact and resume.
 ![Auto-compact](/assets/local-tooling/hitting-auto-compact.png)
 
 ![Post compact](/assets/local-tooling/compacted.png)
 
 Just remember that any compacted session is degraded!
 
-I've also been playing with [GitAgent](https://www.gitagent.sh/). This seems more the agent as an executable, and while some of the features in it are nice, I'm still not convinced of the benefits of an all in one multi-agent orchestration package.
+I've also been playing with [GitAgent](https://www.gitagent.sh/). This seems more the agent as an executable pattern, and while some of the features in it are nice, I'm still not convinced of the benefits of an all in one multi-agent orchestration package.
 
-I baked both of them into my [agent container](https://github.com/pragmatic-systems/Pragmatic.AgentSandbox) so I can mount a folder and operate from a safe docker sandbox. Mounts the working directory, and can launch with MCP Keychain injection, and certificate bundles.
+I baked both of them into my [agent container](https://github.com/pragmatic-systems/Pragmatic.AgentSandbox) so I can mount a folder and operate from a safe docker sandbox. Mounts the working directory into a docker image, and can launch with MCP Keychain injection, and certificate bundle.
 
 ## Runtime
 
 LM Studio - The runtime I'm using to host/manage the models. I could run one from the CLI, but the UI is convenient and I like having the chats as a scratch pad so I don't end up having conversations with the codebase mount.
+
+![Current model roster](/assets/local-tooling/local-model-roster.png)
 
 ## Takeaway
 
@@ -100,6 +102,6 @@ Simple tasks (Email, text, review, common dev tasks) will be handled by local/in
 
 I like the pace of the local models - the bot reasoning is easier to follow. I have to work in terms of time budget, rather than token budget, and it's a conscious investment of attention. 
 
-The local setup works perfectly well as a developer tool chain, if a little slower and and requiring more thought, and the practices in running it scale easily to the heavier weight models.
+The local setup works perfectly as a developer tool chain, if a little slower and requiring more thought, and the practices in running it scale easily to the heavier weight models.
 
-I do feel that coding was the padding between decisions, and one of the biggest side effects of generating code faster is that the space between decisions gets shorter. Maybe the problem isn't so much the volume of code, but the decision fatigue associated with processing it.
+I do feel that coding was the padding between decisions, and one of the biggest side effects of agentic development is that the space between decisions gets shorter. Maybe the modern challenge isn't so much the volume of code, but the decision fatigue associated with processing it.
