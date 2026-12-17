@@ -16,13 +16,13 @@ And while that's a functional setup right now -
 * _Model Drift_: Models can be re-weighted silently and have their behaviour subtly change over time as they are updated with the latest training data.
 * _Pricing_: Token price or subscription budget consumption can vary wildly and be opaque in terms of calculation.
 
-It feels risky to bake dependencies on these startup companies into the very fabric of our organizations. The technology carries poorly understood long term non-deterministic risk through data bloat and context rot, and providers do not appear to be profitable.
+It feels risky to bake dependencies on these startup companies into the very fabric of our organizations. The technology carries poorly understood long term non-deterministic risk through data bloat and context rot, and providers carry a _lot_ of debt.
 
-So what setup would I need to get the main benefits of AI Tooling, while retaining sovereignty over my own stack? And how far can I push it?
+So what setup would I need to get the main benefits of AI Tooling, while retaining sovereignty over my own stack? How far can I push it, and what does it look like?
 
 ## Starting out
 
-I cut my teeth on local `Qwen 3.6 27b` running on my old 16gb gaming GPU. It worked with Claude Code CLI pointed at it but the default Claude prompt was 20k tokens and consumed too much context, so I switched to Pi as a lighter harness. 
+I cut my teeth on local `Qwen 3.6 27b` running on my old 16gb gaming GPU. It worked with Claude Code CLI pointed at it but the default Claude prompt was 20k tokens and consumed too much context, so I switched to [Pi](https://pi.dev/) as a lighter harness. 
 
 This worked well as a harness/model pair for dev work, but it struggled above a 40k context, ran at ~15tok/s, and degraded to ~5tok/s over time as the GPU/RAM memory allocation fragmented. Fine for small tasks, but not really usable for proper engineering. It needed something beefier...
 
@@ -52,13 +52,13 @@ A tidy repo, bare minimum agents.md with core constraints, 4-6 small skills cove
 
 ## Local Models
 
-The Frontier models are generally Mixture of Expert (MoE) models that only activate a portion of their weights, so while the ticket might say Fable/Astra are Trillion weight, we still only expect to see 80-100b active parameters. 
+The Frontier models are generally Mixture of Experts (MoE) models that only activate a portion of their weights, so while the ticket might say Fable/Astra are Trillion weight, we still only expect to see 80-100b active parameters.
 
-If we're just doing the tasks that the MoE set would load, then a 27b dense model is only ~a third of the weights of the active frontier. That's actually not much of a gap if it handles 95% of use cases for agentic coding.
+If we're just doing the tasks from the MoE set, then a 27b dense model is only ~a third of the weights of the active frontier. That's actually not much of a gap if it handles 95% of use cases for agentic coding.
 
 I've found the dense models (Qwen 3.6 and 3.8, 27b) to be incredibly powerful for day to day work. I've had no problem operating in a workspace with 3-4 modest repos doing cross repo work, it can even handle working in larger codebases with a bit more guidance and attention.
 
-I've played with the local MoE `Qwen 35b-a3b`, but with only 3b active weights, it just doesn't produce the same output quality as the 27b dense.
+I've played with the local MoE `Qwen 3.6 35b-a3b`, but with only 3b active weights, it just doesn't produce the same output quality as the 27b dense.
 
 ### Loadout
 
@@ -69,7 +69,7 @@ We add 120k context, and the whole 32gb of the GPU is full.
 ![GPU - 31 GB of 32 GB in use](/assets/local-tooling/memory-usage.png)
 
 Long sessions run at max capacity, and generate a _lot_ of heat.
-![GPU under full load - hotspot at 94 C](/assets/local-tooling/cooking.png)
+![GPU under full load - hotspot at 95 C](/assets/local-tooling/cooking.png)
 
 ## Harness
 
@@ -90,18 +90,22 @@ I baked both of them into my [agent container](https://github.com/pragmatic-syst
 
 ## Runtime
 
-LM Studio - The runtime I'm using to host/manage the models. I could run one from the CLI, but the UI is convenient and I like having the chats as a scratch pad so I don't end up having conversations with the codebase mount.
+[LM Studio](https://lmstudio.ai/) - The runtime I'm using to host/manage the models. I could run one from the CLI, but the UI is convenient and I like having the chats as a scratch pad so I don't end up having conversations with the session repo.
 
+Current model roster:
 ![Current model roster](/assets/local-tooling/local-model-roster.png)
 
 ## Takeaway
 
-Local is a tradeoff. You can go from local, to hosted open weight, to full frontier. What makes sense for a company will be down to infra appetite & budget, but I see a hybrid setup with dedicated local models with frontier fallback becoming the norm.
+Local is a tradeoff, and a scale. You can go from local, to hosted open weight, to full frontier. What makes sense for a company will be down to infra appetite & budget, but I see a hybrid setup with dedicated local models with frontier fallback becoming the norm, [similar to OpenRouter](https://openrouter.ai/).
 
-Simple tasks (Email, text, review, common dev tasks) will be handled by local/in-house/cheap-hosted models and the frontier will be the cavalry you call in to tackle the hard stuff. I recently chewed through $150 of tokens in a couple of hours just trying to produce a plan for auditing RBAC configurations.
+Simple tasks (Email, text, review, common dev tasks) will be handled by local/in-house/cheap-hosted models and the frontier will be the cavalry you call in to tackle the hard stuff. I recently chewed through $150 of tokens in a couple of hours just trying to produce a plan for auditing RBAC configurations, that's not a job for local.
 
-I like the pace of the local models - the bot reasoning is easier to follow. I have to work in terms of time budget, rather than token budget, and it's a conscious investment of attention. 
+I like the pace of the local models - the bot reasoning is easier to follow. I have to work in terms of time budget, rather than token budget, and it's a conscious investment of attention.
 
 The local setup works perfectly as a developer tool chain, if a little slower and requiring more thought, and the practices in running it scale easily to the heavier weight models.
 
 I do feel that coding was the padding between decisions, and one of the biggest side effects of agentic development is that the space between decisions gets shorter. Maybe the modern challenge isn't so much the volume of code, but the decision fatigue associated with processing it.
+
+### Credits
+Header image - Sourced from [AMD](https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html)
