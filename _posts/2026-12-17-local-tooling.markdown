@@ -66,10 +66,10 @@ I've played with the local MoE `Qwen 3.6 35b-a3b`, but with only 3b active weigh
 ![Qwen Setup](/assets/local-tooling/qwen-setup.png)
 
 We add 120k context, and the whole 32gb of the GPU is full.
-![GPU - 31 GB of 32 GB in use](/assets/local-tooling/memory-usage.png)
+<img src="/assets/local-tooling/memory-usage.png" alt="GPU - 31 GB of 32 GB in use" style="width: 460px;" />
 
 Long sessions run at max capacity, and generate a _lot_ of heat.
-![GPU under full load - hotspot at 95 C](/assets/local-tooling/cooking.png)
+<img src="/assets/local-tooling/cooking.png" alt="GPU under full load - hotspot at 95 C" style="width: 460px;" />
 
 ## Harness
 
@@ -93,11 +93,11 @@ I baked both of them into my [agent container](https://github.com/pragmatic-syst
 [LM Studio](https://lmstudio.ai/) - The runtime I'm using to host/manage the models. I could run one from the CLI, but the UI is convenient and I like having the chats as a scratch pad so I don't end up having conversations with the session repo.
 
 Current model roster:
-![Current model roster](/assets/local-tooling/local-model-roster.png)
+<img src="/assets/local-tooling/local-model-roster.png" alt="Current model roster" style="width: 560px;" />
 
 ## Takeaway
 
-Local is a tradeoff, and a scale. You can go from local, to hosted open weight, to full frontier. What makes sense for a company will be down to infra appetite & budget, but I see a hybrid setup with dedicated local models with frontier fallback becoming the norm, [similar to OpenRouter](https://openrouter.ai/).
+Local is a tradeoff, and a scale. You can go from local, to hosted open weight, to full frontier. What makes sense for a company will be down to infra appetite & budget, but I see a hybrid setup with dedicated local models with frontier fallback becoming the norm.
 
 Simple tasks (Email, text, review, common dev tasks) will be handled by local/in-house/cheap-hosted models and the frontier will be the cavalry you call in to tackle the hard stuff. I recently chewed through $150 of tokens in a couple of hours just trying to produce a plan for auditing RBAC configurations, that's not a job for local.
 
