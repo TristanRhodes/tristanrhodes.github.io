@@ -3,89 +3,103 @@ layout: post
 author: tristan-rhodes
 title: Local Tooling
 excerpt: How far can you push a local LLM?
-featured-image: /assets/random-numbers/featured-image.jpg
+featured-image: /assets/local-tooling/featured-image.png
 ---
 
-Everyone is shooting for the moon with the frontier. And while I don't dispute the raw power of a trillion weight model running a million token context, they also run on a monster super computer, pretty much connected directly to a power plant.
+Everyone is shooting for the moon with the frontier. But a trillion weight model with a million token context runs on a massive super computer that needs to connect directly to a power plant.
 
 And while that's a functional setup right now - 
-* I see the war in Ukraine, and the targeting of power grids and data centers (Yandex :flamingo:) and these will be strategic targets in future for any hostile actors.
-* We rely on internet cables to share data across continents and provide bot services, and these already get targeted.
-* Our data goes to third parties who might have data agreements now, but can also go bankrupt and sell their data as an asset that could go to anyone - eg. Character.ai
-* Model fidelity can be shifted without our knowledge and the quality of answers can be degraded instead of rate limited.
-* Token price or subscription budget consumption can vary wildly and be opaque in terms of calculation.
+* _Critical Infrastructure_: Data centers, power grids and under-sea internet cables are strategic targets for any hostile actors.
+* _Power_: AI datacenters use vastly more power than normal ones - 45,000 watt super computers are standard. Gigawatts is the unit of the day.
+* _Data control_: Our data goes to third parties who might have data agreements now, but can also go bankrupt and sell their data as an asset - We're still waiting to see how [Character.ai](https://fortune.com/2026/11/30/character-ai-auction-chats-2-1-million-minors-42-attorneys-general/) pans out.
+* _Model Fidelity_: The model can be downgraded without our knowledge and the quality of answers can be silently degraded instead of rate limited.
+* _Model Drift_: Models can be re-weighted silently and have their behaviour subtly change over time as they are updated with the latest training data.
+* _Pricing_: Token price or subscription budget consumption can vary wildly and be opaque in terms of calculation.
 
-I look at OpenAI and Anthropic and they _might_ be profitable on inference, but they also rent a lot of GPU compute from Neoclouds, who are _not_ profitable on the compute they are selling, and essentially funded by Nvidia - and I can't see a world where we continue with the assumption of essentially free, infinite compute.
+It feels risky to bake dependencies on these startup companies into the very fabric of our organizations. The technology carries poorly understood long term non-deterministic risk through data bloat and context rot, and providers do not appear to be profitable.
 
-So all of this feels like building a massive pile of counter party risk. We are baking hard dependencies on these companies into the very fabric of our businesses, but this is all new un-tested technology that comes with poorly understood non-deterministic risk over a longer horizon.
+So what would I need to get something that gave me the main benefits of AI Tooling, while retaining sovreignty over my own stack?
 
-What happens to your business if you don't have access to ultra-high performance compute or the power supplies to run it?
+## Starting out
 
-## The Apocalypse
+I cut my teeth on local `Qwen 3.6 27b` running on my old 16gb gaming GPU. It worked with Claude Code CLI pointed at it but the default Claude prompt was 20k tokens and consumed too much context, so I switched to Pi as a lighter harness. 
 
-So I thought - If it's the apocalypse, and everything is a wasteland. Can I pull up a diesel generator and build, host and maintain a bland, generic spa web-site (sepia, italic, inspirational). Yes I can! And I'm going to show you how!
+This worked well as a harness/model pair for dev work, but it struggled above a 40k context, ran at ~15tok/s, and degraded to ~5tok/s over time as the GPU/RAM memory allocation fragmented. Fine for small tasks, but not really usable for proper engineering. It needed something beefier...
 
-So I played around with local Qwen 3.6 27b, figured it was pretty effective but needed some beefier hardware - and invested in a modest GPU that carried 32gb of VRAM, then spent some time tweaking the model quant/context size to fit entirely on a single GPU.
+I ended up going with the most cost-effective GPU (at the time) that carried 32gb of VRAM - the [AMD R9700 AI Pro](https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html).
 
-The end result - 120,000 context at ~50tok/s. I had to drop the full 128k footprint as it filled up, moved to ram and dropped everything to ~8tok/s.
+![R9700 AI Pro](/assets/local-tooling/r9700-ai-pro.png)
 
-I can run 1 session, it doesn't lend itself to parallel sub-agent fan out but delegation to a scoped context works well and keeps things out the main context.
+After tweaking the model quant/context size (and turning off logging), I landed at 120,000 context running at ~50tok/s. I had to drop the full 128k footprint as it filled up, fragmented to ram and dropped everything to <10tok/s.
 
-Sometimes the Pi/Qwen setup gets a little keen and suddenly my room gets _veeeery_ hot and everything starts screaming.
+From this setup, I can run a single session with delegation to a scoped sub-context. It doesn't lend itself to parallel sub-agent fan out, but I don't generally get much benefit from those kinds of activities.
 
-## Rate Limiting for local models
+## Local Tooling
 
-Local tooling has lots of benefits I find compared to the odd drip feed mechanic you get with subscriptions. I don't get any anxiety when I run out of tokens.
+Local tooling has lots of benefits, for one I don't have to watch my token meter. On top of that, there's all the below:
 
-* My code and prompt never leave my machine - I'm not sharing any data.
+* My code and prompt never leave my machine - I'm not sharing any data. PII, proprietary systems, confidential docs, all safe.
 * Models don't change silently - There's no ranking/routing mechanism that could mean different models handle different phases of my conversation.
-* I don't have a token budget - it's time spent, so I think in terms of time budget and investment of my own attention.
-* I don't get rate limited or cut off, but I also can't churn out 800tok/s. So I need to think carefully about what I point the bot at.
+* I don't have a token budget - it's time spent, so I have to think in terms of time budget and investment of my own attention.
+* I don't get rate limited or cut off, but I also can't churn out 800tok/s of output. So I need to think carefully about what I point the bot at, what I want to get out of it and how I frame the prompt.
 * My context is much more limited - it forces me to consider the kinds of questions I ask and break down concepts. 1 hard query at a high reasoning can burn through the whole context and fail.
-* The limited context window means I have to be very terse with Agents.md and any Skills. 20-30 lines is the general goal - I'm not going to load a multi-pager.
-* The hotspot hits 95 degrees - it's like having a hair dryer pointed at my feet. Great in winter!
-* Summer sucks - 40 degrees outside with a heater next to me means sessions are shorter and bot engagements are simpler.
+* The limited context window means I have to be very terse with Agents.md and any Skills. 20-30 lines is the general target - I'm not interested in a 50k token one shot.
+* The hotspot hits 95 degrees - it's like having a hair dryer pointed at my feet. Great in winter! (Summer sucks)
+
+While these local constraints could seem restrictive, I actually find that operating under tighter resource limits leads me to a more efficient workflow and tooling setup. It's easier to scale this up, than scale a larger setup down.
+
+A tidy repo, bare minimum agents.md with core constraints, 4-6 small skills covering common operations and basic integration with a thin readonly MCP surface is a setup that works for local or frontier models. There's no down side to tight context with good hygiene.
 
 ## Local Models
 
-Regular Use:
-* Qwen 3.6 27b
-* Qwen 3.8 27b
-
-Used but not kept:
-* Qwen 3.6 45b-4a
-* Mistral models
-* Google Gemma
-
-I've found the dense models to be incredibly powerful for day to day work. I've had no problem operating in a workspace with 3-4 repos doing cross repo work, it can also handle larger codebases with a bit more guidance.
-
 The Frontier models are generally Mixture of Expert (MoE) models that only activate a portion of their weights, so while the ticket might say Fable/Astra are Trillion weight, we still only expect to see 80-100b active parameters. 
 
-If we're just doing the tasks that the MoE set would load, then a 27b dense model is only ~1/3rd of the weights of the active frontier. 
+If we're just doing the tasks that the MoE set would load, then a 27b dense model is only ~1/3rd of the weights of the active frontier. That's actually not much of a gap if it handles 95% of use cases for agentic coding.
 
-That's actually not much of a gap if it handles 95% of use cases. The model fidelity (4bit vs 16bit float) and context window (120k vs 1m) size are the other differentiators
+I've found the dense models (Qwen 3.6 and 3.8, 27b) to be incredibly powerful for day to day work. I've had no problem operating in a workspace with 3-4 modest repos doing cross repo work, it can even handle working in larger codebases with a bit more guidance and attention.
 
-Qwen 35b-4a is a MoE model I have played with, but with only 4b active weights, I just don't find the output as good as the 27b dense version.
+I've played with the local MoE `Qwen 35b-a3b`, but with only 4b active weights, it just doesn't produce the same output quality as the 27b dense.
+
+### Loadout
+
+`Qwen 3.8 27b` is the staple - using the base `Q4_K_M.gguf` at ~18mb. 
+![Qwen B](/assets/local-tooling/qwen-setup-b.png)
+
+We add 120k context, and the whole 32gb of the GPU is full.
+![Model resident on the GPU - 31 GB of 32 GB in use](/assets/local-tooling/memory-usage.png)
+
+Long sessions run at max capacity, and generate a _lot_ of heat.
+![GPU under full load - hotspot at 94 C](/assets/local-tooling/cooking.png)
 
 ## Harness
 
-Been using Pi for most of the local development work - this covers the agentic development side of things. 
-Have also been playing with [GitAgent](https://www.gitagent.sh/)
+Been using Pi for local development work - this fully covers the agentic development cycle.
 
-Both are baked into my agent container so I can mount a folder and operate from a safe docker sandbox.
+![A Pi session against the local model](/assets/local-tooling/what-it-looks-like.png)
+
+The Pi harness has a default 128k context window (which I can't fully utilising), and the harness comes with all the facilities for long horizon tasks via compact and resume.
+![Auto-compact](/assets/local-tooling/hitting-auto-compact.png)
+
+![Post compact](/assets/local-tooling/compacted.png)
+
+Just remember that any compacted session is degraded!
+
+I've also been playing with [GitAgent](https://www.gitagent.sh/). This seems more the agent as an executable, and while some of the features in it are nice, I'm still not convinced of the benefits of an all in one multi-agent orchestration package.
+
+I baked both of them into my [agent container](https://github.com/pragmatic-systems/Pragmatic.AgentSandbox) so I can mount a folder and operate from a safe docker sandbox. Mounts the working directory, and can launch with MCP Keychain injection, and certificate bundles.
 
 ## Runtime
 
-LM Studio - This is the runtime I'm using to host the models. I could run it from the command line, but having the chats as a scratch pad.
+LM Studio - The runtime I'm using to host/manage the models. I could run one from the CLI, but the UI is convenient and I like having the chats as a scratch pad so I don't end up having conversations with the codebase mount.
 
 ## Takeaway
 
-Local is a tradeoff. Whether it makes sense for a company will be down to risk appetite & whether, but I absolutely see a hybrid setup in future.
+Local is a tradeoff. You can go from local, to hosted open weight, to full frontier. What makes sense for a company will be down to infra appetite & budget, but I see a hybrid setup with dedicated local models in future.
 
 Simple tasks (Email, text, review, common dev tasks) will be handled by local/in-house/cheap-hosted models and the frontier will be the cavalry you call in to tackle the hard stuff. I recently chewed through $150 of tokens in a couple of hours just trying to produce a plan for auditing user RBAC configurations.
 
 I like the pace of the local models - the bot output is less overwhelming. I work in terms of time budget, rather than token budget, and it's a conscious investment of attention. 
 
-I do feel that coding was the padding between decisions, and one of the biggest side effects of generating code faster, is that the space between decisions gets shorter. 
+I do feel that coding was the padding between decisions, and one of the biggest side effects of generating code faster, is that the space between decisions gets shorter.
 
-So on the surface, it might look like people are being overwhelmed by the volume of code - but I actually think the overwhelming part of the equation is decision fatigue related to the increase in pace.
+So on the surface, it might look like people are being overwhelmed by the volume of code - but I actually think the overwhelming part of the equation is decision fatigue related to the increase in pace, and not having the act of coding as the buffer between thinking about hard tradeoffs.
